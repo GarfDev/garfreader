@@ -36,6 +36,12 @@ local T = require("ffi/util").template
 
 local DGENERIC_ICON_SIZE = G_defaults:readSetting("DGENERIC_ICON_SIZE")
 
+local olive = Blitbuffer.ColorRGB32(91, 103, 57, 255)
+
+local function activeOptionColor()
+    return Device:isAndroid() and Screen:isColorEnabled() and olive or Blitbuffer.COLOR_BLACK
+end
+
 local OptionTextItem = InputContainer:extend{}
 
 function OptionTextItem:init()
@@ -72,7 +78,7 @@ function OptionTextItem:init()
 end
 
 function OptionTextItem:onFocus()
-    self.underline_container.color = Blitbuffer.COLOR_BLACK
+    self.underline_container.color = activeOptionColor()
 end
 
 function OptionTextItem:onUnfocus()
@@ -84,7 +90,7 @@ function OptionTextItem:onTapSelect()
     for _, item in pairs(self.items) do
         item.underline_container.color = Blitbuffer.COLOR_WHITE
     end
-    self.underline_container.color = Blitbuffer.COLOR_BLACK
+    self.underline_container.color = activeOptionColor()
 
     Notification:setNotifySource(Notification.SOURCE_BOTTOM_MENU_ICON)
     self.config:onConfigChoose(self.values, self.name,
@@ -159,7 +165,7 @@ function OptionIconItem:onTapSelect()
         item.underline_container.color = Blitbuffer.COLOR_WHITE
     end
     --self[1][1].invert = true
-    self.underline_container.color = Blitbuffer.COLOR_BLACK
+    self.underline_container.color = activeOptionColor()
 
     Notification:setNotifySource(Notification.SOURCE_BOTTOM_MENU_ICON)
     self.config:onConfigChoose(self.values, self.name,
@@ -461,7 +467,7 @@ function ConfigOption:init()
                             underline_padding = padding_button,
                             padding_left = d > 1 and horizontal_half_padding,
                             padding_right = d < #self.options[c].item_text and horizontal_half_padding,
-                            color = d == current_item and (enabled and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_DARK_GRAY) or Blitbuffer.COLOR_WHITE,
+                            color = d == current_item and (enabled and activeOptionColor() or Blitbuffer.COLOR_DARK_GRAY) or Blitbuffer.COLOR_WHITE,
                             enabled = enabled,
                         }
                     else
@@ -477,7 +483,7 @@ function ConfigOption:init()
                             underline_padding = -padding_button,
                             padding_left = d > 1 and horizontal_half_padding,
                             padding_right = d < #self.options[c].item_text and horizontal_half_padding,
-                            color = d == current_item and (enabled and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_DARK_GRAY) or Blitbuffer.COLOR_WHITE,
+                            color = d == current_item and (enabled and activeOptionColor() or Blitbuffer.COLOR_DARK_GRAY) or Blitbuffer.COLOR_WHITE,
                             enabled = enabled,
                         }
                     end
@@ -523,7 +529,7 @@ function ConfigOption:init()
                         underline_padding = underline_padding,
                         padding_left = d > 1 and horizontal_half_padding,
                         padding_right = d < items_count and horizontal_half_padding,
-                        color = d == current_item and (enabled and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_DARK_GRAY) or Blitbuffer.COLOR_WHITE,
+                        color = d == current_item and (enabled and activeOptionColor() or Blitbuffer.COLOR_DARK_GRAY) or Blitbuffer.COLOR_WHITE,
                         enabled = enabled,
                     }
                     option_items[d] = option_item

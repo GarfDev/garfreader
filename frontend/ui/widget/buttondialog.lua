@@ -111,7 +111,15 @@ function ButtonDialog:init()
         end
     end
 
+    local background = Blitbuffer.COLOR_WHITE
+    local separator_color = Blitbuffer.COLOR_GRAY
+    if Device:isAndroid() and Screen:isColorEnabled() then
+        background = Blitbuffer.ColorRGB32(250, 246, 235, 255)
+        separator_color = Blitbuffer.ColorRGB32(178, 171, 155, 255)
+    end
     self.buttontable = ButtonTable:new{
+        default_background = background,
+        separator_color = separator_color,
         buttons = self.buttons,
         width = self.width - 2*Size.border.window - 2*Size.padding.button,
         shrink_unneeded_width = self.shrink_unneeded_width,
@@ -148,7 +156,7 @@ function ButtonDialog:init()
                 table.insert(title_group, widget)
                 if widget.separator then
                     table.insert(title_group, LineWidget:new{
-                        background = Blitbuffer.COLOR_GRAY,
+                        background = separator_color,
                         dimen = Geom:new{
                             w = self.title_group_width,
                             h = Size.line.medium,
@@ -225,7 +233,7 @@ function ButtonDialog:init()
     local separator
     if self.title or self._added_widgets then
         separator = LineWidget:new{
-            background = Blitbuffer.COLOR_GRAY,
+            background = separator_color,
             dimen = Geom:new{
                 w = buttontable_width + (scrollbar_width or 0),
                 h = Size.line.medium,
@@ -238,7 +246,7 @@ function ButtonDialog:init()
         alpha = self.alpha,
         anchor = self.anchor,
         FrameContainer:new{
-            background = Blitbuffer.COLOR_WHITE,
+            background = background,
             bordersize = Size.border.window,
             radius = Size.radius.window,
             padding = Size.padding.button,

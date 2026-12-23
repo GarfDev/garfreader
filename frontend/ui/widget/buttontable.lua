@@ -27,6 +27,8 @@ local ButtonTable = FocusManager:extend{
         },
     },
     sep_width = Size.line.medium,
+    default_background = Blitbuffer.COLOR_WHITE,
+    separator_color = Blitbuffer.COLOR_GRAY,
     zero_sep = false,
 }
 
@@ -100,6 +102,7 @@ function ButtonTable:init()
                 text_font_size = btn_entry.font_size,
                 text_font_bold = btn_entry.font_bold,
                 background = btn_entry.background,
+                default_background = self.default_background,
                 menu_style = btn_entry.menu_style,
                 show_parent = self.show_parent,
             }
@@ -123,7 +126,7 @@ function ButtonTable:init()
             end
             local button_dim = button:getSize()
             local vertical_sep = LineWidget:new{
-                background = btn_entry.no_vertical_sep and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_GRAY,
+                background = btn_entry.no_vertical_sep and self.default_background or self.separator_color,
                 dimen = Geom:new{
                     w = self.sep_width,
                     h = button_dim.h,
@@ -183,7 +186,7 @@ end
 
 function ButtonTable:addVerticalSeparator(black_line)
     table.insert(self.container, LineWidget:new{
-        background = black_line and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_GRAY,
+        background = black_line and Blitbuffer.COLOR_BLACK or self.separator_color,
         dimen = Geom:new{
             w = self.width,
             h = self.sep_width,

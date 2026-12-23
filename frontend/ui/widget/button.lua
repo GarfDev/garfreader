@@ -59,7 +59,8 @@ local Button = InputContainer:extend{
     hold_key_bindings = nil,
     margin = 0,
     bordersize = Size.border.button,
-    background = nil, -- white by default
+    background = nil, -- explicit colored button
+    default_background = Blitbuffer.COLOR_WHITE,
     radius = nil,
     padding = Size.padding.button,
     padding_h = nil,
@@ -226,7 +227,7 @@ function Button:init()
         border_color = background_color -- without black border
         radius = self.radius or Size.radius.button -- with rounded corners
     else
-        background_color = Blitbuffer.COLOR_WHITE
+        background_color = self.default_background
         radius = self.radius
     end
     self.frame = FrameContainer:new{
