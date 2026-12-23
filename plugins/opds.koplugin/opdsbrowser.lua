@@ -1,6 +1,7 @@
 local BD = require("ui/bidi")
 local ButtonDialog = require("ui/widget/buttondialog")
 local Cache = require("cache")
+local CalibreDiscovery = require("calibrediscovery")
 local CheckButton = require("ui/widget/checkbutton")
 local ConfirmBox = require("ui/widget/confirmbox")
 local CookieJar = require("cookiejar")
@@ -128,10 +129,49 @@ function OPDSBrowser:showLoadingNotification()
     end
 end
 
+function OPDSBrowser:discoverCalibre()
+    NetworkMgr:runWhenConnected(function()
+        Trapper:wrap(function()
+            local completed, catalogs = Trapper:dismissableRunInSubprocess(
+                CalibreDiscovery.find, _("Finding calibre on this network… (tap to cancel)"))
+            if not completed then return end
+            if not catalogs or #catalogs == 0 then
+                UIManager:show(InfoMessage:new{
+                    text = _("No calibre Content Server found. Make sure it is running on the same network, or use Add catalog to enter its address."),
+                })
+            elseif #catalogs == 1 then
+                self:onMenuSelect(catalogs[1])
+            else
+                local dialog
+                local buttons = {}
+                for _, catalog in ipairs(catalogs) do
+                    table.insert(buttons, {{
+                        text = ("%s (%s)"):format(catalog.text, catalog.url),
+                        callback = function()
+                            UIManager:close(dialog)
+                            self:onMenuSelect(catalog)
+                        end,
+                    }})
+                end
+                dialog = ButtonDialog:new{ title = _("Choose a calibre library"), buttons = buttons }
+                UIManager:show(dialog)
+            end
+        end)
+    end)
+end
+
 function OPDSBrowser:showOPDSMenu()
     local dialog
     dialog = ButtonDialog:new{
         buttons = {
+            {{
+                    text = _("Find calibre on this network"),
+                    callback = function()
+                        UIManager:close(dialog)
+                        self:discoverCalibre()
+                    end,
+                    align = "left",
+            }},
             {{
                     text = _("Add catalog"),
                     callback = function()

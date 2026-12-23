@@ -49,6 +49,7 @@ ANDROID_ASSETS = $(ANDROID_LAUNCHER_BUILD)/assets
 ANDROID_ASSETS_COMPRESSION ?= -m0=lzma2 -mx=9
 ANDROID_LIBS = $(ANDROID_LAUNCHER_BUILD)/libs/$(ANDROID_ABI)
 ANDROID_FLAVOR ?= Rocks
+GARFREADER_HOME ?= 1
 
 ifneq (,$(CI))
   GRADLE_FLAGS ?= --console=plain --no-daemon -x lintVital$(ANDROID_ARCH)RocksRelease
@@ -106,6 +107,7 @@ update-apk: all
 	  . '-x!libs' '-x!sdcv' $(release_excludes)
 	$(ANDROID_LAUNCHER_DIR)/gradlew \
 		--project-dir='$(abspath $(ANDROID_LAUNCHER_DIR))' \
+		$(if $(filter 1,$(GARFREADER_HOME)),--init-script='$(abspath $(ANDROID_DIR)/garfreader-home.gradle)') \
 		--project-cache-dir='$(abspath $(ANDROID_LAUNCHER_BUILD)/gradle)' \
 		-PassetsPath='$(abspath $(ANDROID_ASSETS))' \
 		-PbuildDir='$(abspath $(ANDROID_LAUNCHER_BUILD))' \

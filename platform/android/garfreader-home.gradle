@@ -1,0 +1,23 @@
+// Keep Android launcher customizations in the GarfReader repository.
+gradle.beforeProject { project ->
+    if (project.path != ':app') return
+    project.pluginManager.withPlugin('com.android.application') {
+        def manifest = project.android.sourceSets.getByName('main').manifest
+        def source = manifest.srcFile.getText('UTF-8')
+        def launcherFilter = '''                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>'''
+        if (source.count(launcherFilter) != 1) {
+            throw new GradleException('Could not locate the launcher intent filter in AndroidManifest.xml')
+        }
+        def homeFilter = '''
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>'''
+        def output = new File(project.property('buildDir').toString(), 'garfreader/AndroidManifest.xml')
+        output.parentFile.mkdirs()
+        output.setText(source.replace(launcherFilter, launcherFilter + homeFilter), 'UTF-8')
+        manifest.srcFile(output)
+    }
+}
