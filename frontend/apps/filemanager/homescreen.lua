@@ -40,6 +40,94 @@ local COVER_FALLBACK_BG = Blitbuffer.ColorRGB32(236, 230, 212, 255)
 local TAUPE_BORDER = Blitbuffer.ColorRGB32(178, 171, 155, 255)
 local OLIVE_ACCENT = Blitbuffer.ColorRGB32(91, 103, 57, 255)
 local MUTED_TEXT = Blitbuffer.ColorRGB32(110, 104, 92, 255)
+local CREAM_INK = Blitbuffer.ColorRGB32(250, 246, 235, 255)
+local CREAM_MUTED = Blitbuffer.ColorRGB32(226, 220, 205, 255)
+
+local BOOK_PALETTES = {
+    { bg = Blitbuffer.ColorRGB32(91, 103, 57, 255),  spine = Blitbuffer.ColorRGB32(67, 77, 41, 255) },  -- Deep Olive
+    { bg = Blitbuffer.ColorRGB32(156, 82, 59, 255),  spine = Blitbuffer.ColorRGB32(119, 59, 40, 255) }, -- Terracotta
+    { bg = Blitbuffer.ColorRGB32(59, 77, 97, 255),   spine = Blitbuffer.ColorRGB32(42, 56, 71, 255) },  -- Slate Navy
+    { bg = Blitbuffer.ColorRGB32(58, 99, 92, 255),   spine = Blitbuffer.ColorRGB32(41, 72, 66, 255) },  -- Forest Teal
+    { bg = Blitbuffer.ColorRGB32(107, 69, 89, 255),  spine = Blitbuffer.ColorRGB32(78, 48, 64, 255) },  -- Plum
+    { bg = Blitbuffer.ColorRGB32(140, 107, 50, 255), spine = Blitbuffer.ColorRGB32(104, 78, 34, 255) }, -- Warm Ochre
+}
+
+local function paletteForTitle(title)
+    local sum = 0
+    for i = 1, #(title or "") do
+        sum = (sum * 31 + title:byte(i)) % 997
+    end
+    return BOOK_PALETTES[(sum % #BOOK_PALETTES) + 1]
+end
+
+local function buildEditorialCover(book, w, h, title_font_size)
+    local pal = paletteForTitle(book.title)
+    local spine_w = Screen:scaleBySize(7)
+    local groove_w = Screen:scaleBySize(1)
+    local body_w = w - spine_w - groove_w - 2 * Size.border.thin
+    local pad = Screen:scaleBySize(8)
+    local text_w = body_w - 2 * pad
+
+    local spine = LineWidget:new{
+        background = pal.spine,
+        dimen = Geom:new{ w = spine_w, h = h - 2 * Size.border.thin },
+    }
+    local groove = LineWidget:new{
+        background = CREAM_MUTED,
+        dimen = Geom:new{ w = groove_w, h = h - 2 * Size.border.thin },
+    }
+    local cover_body = FrameContainer:new{
+        width = body_w,
+        height = h - 2 * Size.border.thin,
+        background = pal.bg,
+        bordersize = 0,
+        padding = pad,
+        margin = 0,
+        VerticalGroup:new{
+            align = "center",
+            TextWidget:new{
+                text = book.ext or "BOOK",
+                face = Font:getFace("xx_smallinfofont", 10),
+                fgcolor = CREAM_MUTED,
+            },
+            VerticalSpan:new{ width = Screen:scaleBySize(4) },
+            LineWidget:new{
+                background = CREAM_MUTED,
+                dimen = Geom:new{ w = math.floor(text_w * 0.45), h = Size.line.thin },
+            },
+            VerticalSpan:new{ width = Screen:scaleBySize(8) },
+            CenterContainer:new{
+                dimen = Geom:new{ w = text_w, h = math.max(Screen:scaleBySize(36), h - Screen:scaleBySize(56)) },
+                TextBoxWidget:new{
+                    text = book.title,
+                    face = Font:getFace("smallinfofontbold", title_font_size or 13),
+                    width = text_w,
+                    alignment = "center",
+                    max_lines = 4,
+                    fgcolor = CREAM_INK,
+                    bgcolor = pal.bg,
+                },
+            },
+        },
+    }
+
+    return FrameContainer:new{
+        width = w,
+        height = h,
+        bordersize = Size.border.thin,
+        color = pal.spine,
+        background = pal.bg,
+        radius = Screen:scaleBySize(6),
+        padding = 0,
+        margin = 0,
+        HorizontalGroup:new{
+            align = "top",
+            spine,
+            groove,
+            cover_body,
+        },
+    }
+end
 
 local function cleanFilenameTitle(filepath)
     local _, filename = util.splitFilePathName(filepath)
@@ -74,7 +162,7 @@ function BookCard:init()
 
     local pad = Screen:scaleBySize(8)
     local inner_w = self.width - 2 * pad - 2 * Size.border.thin
-    local cover_h = math.floor(self.height * 0.56)
+    local cover_h = math.floor(self.height * 0.58)
 
     local cover_widget
     if self.book.cover_bb then
@@ -95,41 +183,16 @@ function BookCard:init()
             },
         }
     else
-        cover_widget = FrameContainer:new{
-            width = inner_w,
-            height = cover_h,
-            bordersize = Size.border.thin,
-            color = TAUPE_BORDER,
-            background = COVER_FALLBACK_BG,
-            radius = Screen:scaleBySize(6),
-            padding = Screen:scaleBySize(8),
-            CenterContainer:new{
-                dimen = Geom:new{ w = inner_w - Screen:scaleBySize(16), h = cover_h - Screen:scaleBySize(16) },
-                VerticalGroup:new{
-                    align = "center",
-                    TextWidget:new{
-                        text = self.book.ext or "BOOK",
-                        face = Font:getFace("smallinfofontbold", 12),
-                        fgcolor = OLIVE_ACCENT,
-                    },
-                    VerticalSpan:new{ width = Screen:scaleBySize(4) },
-                    TextBoxWidget:new{
-                        text = self.book.title,
-                        face = Font:getFace("smallinfofont", 13),
-                        width = inner_w - Screen:scaleBySize(20),
-                        alignment = "center",
-                        max_lines = 3,
-                        fgcolor = Blitbuffer.COLOR_BLACK,
-                        bgcolor = COVER_FALLBACK_BG,
-                    },
-                },
-            },
+        local book_w = math.min(inner_w, math.floor(cover_h * 0.74))
+        cover_widget = CenterContainer:new{
+            dimen = Geom:new{ w = inner_w, h = cover_h },
+            buildEditorialCover(self.book, book_w, cover_h, 12),
         }
     end
 
     local title_w = TextBoxWidget:new{
         text = self.book.title,
-        face = Font:getFace("smallinfofontbold", 14),
+        face = Font:getFace("smallinfofontbold", 13),
         width = inner_w,
         max_lines = 2,
         fgcolor = Blitbuffer.COLOR_BLACK,
@@ -154,6 +217,28 @@ function BookCard:init()
         bgcolor = CARD_BG,
     }
 
+    local card_content = VerticalGroup:new{
+        align = "left",
+        cover_widget,
+        VerticalSpan:new{ width = Screen:scaleBySize(6) },
+        title_w,
+        VerticalSpan:new{ width = Screen:scaleBySize(2) },
+        sub_w,
+    }
+    if self.book.percent and self.book.percent > 0 then
+        table.insert(card_content, VerticalSpan:new{ width = Screen:scaleBySize(4) })
+        table.insert(card_content, ProgressWidget:new{
+            width = inner_w,
+            height = Screen:scaleBySize(4),
+            percentage = self.book.percent,
+            bgcolor = COVER_FALLBACK_BG,
+            fillcolor = OLIVE_ACCENT,
+            bordercolor = TAUPE_BORDER,
+            bordersize = 0,
+            radius = Screen:scaleBySize(2),
+        })
+    end
+
     self[1] = FrameContainer:new{
         width = self.width,
         height = self.height,
@@ -163,14 +248,7 @@ function BookCard:init()
         radius = Screen:scaleBySize(10),
         padding = pad,
         margin = 0,
-        VerticalGroup:new{
-            align = "left",
-            cover_widget,
-            VerticalSpan:new{ width = Screen:scaleBySize(6) },
-            title_w,
-            VerticalSpan:new{ width = Screen:scaleBySize(2) },
-            sub_w,
-        },
+        card_content,
     }
 end
 
@@ -493,36 +571,7 @@ function HomeScreen:_buildHeroBanner(w, h)
             },
         }
     else
-        cover_widget = FrameContainer:new{
-            width = cover_w,
-            height = cover_h,
-            bordersize = Size.border.thin,
-            color = TAUPE_BORDER,
-            background = COVER_FALLBACK_BG,
-            radius = Screen:scaleBySize(6),
-            padding = Screen:scaleBySize(6),
-            CenterContainer:new{
-                dimen = Geom:new{ w = cover_w - Screen:scaleBySize(12), h = cover_h - Screen:scaleBySize(12) },
-                VerticalGroup:new{
-                    align = "center",
-                    TextWidget:new{
-                        text = hero.ext or "BOOK",
-                        face = Font:getFace("smallinfofontbold", 12),
-                        fgcolor = OLIVE_ACCENT,
-                    },
-                    VerticalSpan:new{ width = Screen:scaleBySize(4) },
-                    TextBoxWidget:new{
-                        text = hero.title,
-                        face = Font:getFace("smallinfofont", 12),
-                        width = cover_w - Screen:scaleBySize(16),
-                        alignment = "center",
-                        max_lines = 4,
-                        fgcolor = Blitbuffer.COLOR_BLACK,
-                        bgcolor = COVER_FALLBACK_BG,
-                    },
-                },
-            },
-        }
+        cover_widget = buildEditorialCover(hero, cover_w, cover_h, 12)
     end
 
     local info_w = card_w - 2 * card_pad - cover_w - Screen:scaleBySize(14)
@@ -548,17 +597,19 @@ function HomeScreen:_buildHeroBanner(w, h)
         },
     }
 
-    local read_btn = Button:new{
-        text = pct > 0 and _("Continue reading") or _("Read now"),
+    local read_btn = FrameContainer:new{
         background = OLIVE_ACCENT,
-        fgcolor = Blitbuffer.COLOR_WHITE,
-        text_font_size = 14,
+        bordersize = 0,
         radius = Screen:scaleBySize(16),
-        padding_h = Screen:scaleBySize(14),
-        padding_v = Screen:scaleBySize(7),
-        callback = function()
-            filemanagerutil.openFile(self.ui, hero.file)
-        end,
+        padding_left = Screen:scaleBySize(16),
+        padding_right = Screen:scaleBySize(16),
+        padding_top = Screen:scaleBySize(7),
+        padding_bottom = Screen:scaleBySize(7),
+        TextWidget:new{
+            text = pct > 0 and _("Continue reading") or _("Read now"),
+            face = Font:getFace("smallinfofontbold", 14),
+            fgcolor = CREAM_INK,
+        },
     }
 
     local info_group = VerticalGroup:new{
