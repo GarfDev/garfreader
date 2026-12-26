@@ -375,7 +375,7 @@ if Device:isAndroid() then
     }
 
     -- ignore battery optimization
-    if Device.firmware_rev >= 23 then
+    if Device.firmware_rev >= 23 and not Device:isAndroidHome() then
         common_settings.ignore_battery_optimizations = {
             text = _("Battery optimizations"),
             checked_func = function() return not android.settings.hasPermission("battery") end,

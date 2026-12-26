@@ -75,6 +75,7 @@ local external = require("device/thirdparty"):new{
 
 local Device = Generic:extend{
     isAndroid = yes,
+    isAndroidHome = yes,
     model = android.prop.product,
     hasKeys = yes,
     hasDPad = no,
@@ -96,28 +97,17 @@ local Device = Generic:extend{
     hasOTARunning = function() return android.ota.isRunning end,
     hasFastWifiStatusQuery = yes,
     hasSystemFonts = yes,
-    canOpenLink = yes,
-    openLink = function(self, link)
-        if not link or type(link) ~= "string" then return end
-        return android.openLink(link)
-    end,
-    canImportFiles = function() return android.app.activity.sdkVersion >= 19 end,
+    canOpenLink = no,
+    openLink = function(self, link) end,
+    canImportFiles = no,
     hasExternalSD = function() return android.getExternalSdPath() end,
-    importFile = function(path) android.importFile(path) end,
-    canShareText = yes,
-    doShareText = function(self, text, reason, title, mimetype)
-        android.sendText(text, reason, title, mimetype)
-    end,
+    importFile = function(path) end,
+    canShareText = no,
+    doShareText = function(self, text, reason, title, mimetype) end,
 
-    canExternalDictLookup = yes,
+    canExternalDictLookup = no,
     getExternalDictLookupList = function() return external.dicts end,
-    doExternalDictLookup = function (self, text, method, callback)
-        external.when_back_callback = callback
-        local _, app, action = external:checkMethod("dict", method)
-        if action then
-            android.dictLookup(text, app, action)
-        end
-    end,
+    doExternalDictLookup = function(self, text, method, callback) end,
 }
 
 function Device:otaModel()

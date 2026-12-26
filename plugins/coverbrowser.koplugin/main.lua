@@ -88,7 +88,8 @@ function CoverBrowser:init()
         if not BookInfoManager:getSetting("filemanager_display_mode")
             and not BookInfoManager:getSetting("history_display_mode") then
             logger.info("CoverBrowser: setting default display modes")
-            BookInfoManager:saveSetting("filemanager_display_mode", "list_image_meta")
+            local default_fm_mode = Device:isAndroidHome() and "mosaic_image_meta" or "list_image_meta"
+            BookInfoManager:saveSetting("filemanager_display_mode", default_fm_mode)
             BookInfoManager:saveSetting("history_display_mode", "mosaic_image")
             BookInfoManager:saveSetting("collection_display_mode", "mosaic_image")
         end

@@ -1,0 +1,31 @@
+Ink Knight
+Copyright (C) 2026 Beater Studios
+https://github.com/beater-studios/ink_knight.koplugin
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 only, as published by the Free Software Foundation. See LICENSE. It is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NAMES: as an additional term under section 7(e) of the GNU General Public License, this license grants no rights under trademark law to the names "Ink Knight" and "Beater Studios". Modified versions must not use them in a way that suggests they are official, while keeping the attribution the license requires.
+
+Lichess is a trademark of its owners. Ink Knight is not an official Lichess product and has no ties to Lichess. It uses no Lichess logo or artwork. The piece sets it includes are by their own authors, listed below.
+
+---
+
+THIRD PARTY
+
+The classic chess pieces, on the screens and in the art in docs/, are drawn from FreeSerif, part of GNU FreeFont, https://www.gnu.org/software/freefont/, which comes with KOReader and is not distributed with this plugin. GNU FreeFont is licensed under the GNU General Public License, version 3 or later, with a font exception.
+
+The Cburnett pieces, in ink_knight/pieces/cburnett, are by Colin M.L. Burnett, and the Merida pieces, in ink_knight/pieces/merida, are by Armando Hernandez Marroquin. Both are licensed under the GNU General Public License, version 2 or later, and are used here under version 3. The files were taken unchanged from the Lichess source, https://github.com/lichess-org/lila/tree/8f16c305d51d888efd09bcd56de6c9c06041a75b/public/piece, where their authors and licenses are listed in COPYING.md.
+
+The Chessnut pieces, in ink_knight/pieces/chessnut, are by Alexis Luengas, https://github.com/LexLuengas/chessnut-pieces, licensed under the Apache License, version 2.0, whose text is in ink_knight/pieces/chessnut/LICENSE.txt. The MPChess pieces, in ink_knight/pieces/mpchess, are by Maxime Chupin, https://github.com/chupinmaxime, licensed under the GNU General Public License, version 3 or later. The Kiwen Suwi pieces, in ink_knight/pieces/kiwen-suwi, are by neverRare, https://github.com/neverRare, licensed under the Creative Commons Attribution 4.0 International license, https://creativecommons.org/licenses/by/4.0/. The Shapes pieces, in ink_knight/pieces/shapes, are by flugsio, https://github.com/flugsio/chess_shapes, licensed under the Creative Commons Attribution-ShareAlike 4.0 International license, https://creativecommons.org/licenses/by-sa/4.0/. All four were taken unchanged from the Lichess source, https://github.com/lichess-org/lila/tree/8f16c305d51d888efd09bcd56de6c9c06041a75b/public/piece, where their authors and licenses are listed in COPYING.md.
+
+The names of the openings, in ink_knight/data/openings.lua, are built from the list of Lichess, https://github.com/lichess-org/chess-openings, dedicated to the public domain under CC0 1.0.
+
+The lessons of Learn chess, in ink_knight/learn.lua and ink_knight/data/learn_stages.lua, are ported from the official Lichess app, https://github.com/lichess-org/mobile (lib/src/model/learn), and their texts, in ink_knight/data/learn_texts.lua, are taken from its translations (lib/l10n). The app is licensed under the GNU General Public License, version 3.
+
+The practice lessons, in ink_knight/data/practice.lua and ink_knight/data/practice_texts_en.lua, are built from the copy of lichess.org/practice in the official Lichess app, https://github.com/lichess-org/mobile (assets/practice.json), licensed under the GNU General Public License, version 3 or later; the Lichess terms of service let Lichess sublicense what its users wrote. The studies were written for Lichess by their authors, named in each chapter on lichess.org/practice. The Portuguese and Spanish texts, in ink_knight/data/practice_texts_pt.lua and ink_knight/data/practice_texts_es.lua, are translated from them for this plugin. The moves of the chapters judged by an evaluation, in ink_knight/data/practice_trees.lua, were worked out on a computer with Stockfish (https://stockfishchess.org, GNU General Public License, version 3); that copy is not part of this plugin, which carries its own, described below.
+
+The positions of the rule tests, in tests/perft/tricky.perft and tests/perft/chess960.perft, which are not part of the package, come from scalachess, https://github.com/lichess-org/scalachess, licensed under the MIT license, whose text is in tests/perft/LICENSE-scalachess; those of Chess960 were gathered there from the Chess960 perft results of chessprogramming.org and from the engine Ethereal, licensed under the GNU General Public License, version 3.
+
+The puzzles in ink_knight/data/puzzles are a selection from the Lichess puzzle database, https://database.lichess.org/#puzzles, released under CC0 1.0.
+
+bin/stockfish-armhf is Stockfish 11, https://stockfishchess.org, by the Stockfish developers (see the AUTHORS file in its source), licensed under the GNU General Public License, version 3. It is built without changes from its source at https://github.com/official-stockfish/Stockfish/tree/c3483fa9a7d7c0ffa9fcc32b467ca844cfb63790 by tools/stockfish/build.sh, which records the checksums of the source and of the binary.

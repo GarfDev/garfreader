@@ -119,7 +119,7 @@ function FileManager:setupLayout()
         show_parent = self.show_parent,
         fullscreen = "true",
         align = "center",
-        title = self.title,
+        title = Device:isAndroidHome() and self.title == "KOReader" and "GarfReader" or self.title,
         title_top_padding = Screen:scaleBySize(6),
         subtitle = "",
         subtitle_truncate_left = true,
@@ -448,6 +448,17 @@ function FileManager:init()
 end
 
 function FileChooser:onBack()
+    if Device:isAndroidHome() then
+        local back_in_filemanager = G_reader_settings:readSetting("back_in_filemanager", "default")
+        if back_in_filemanager == "parent_folder" then
+            if self.path ~= "/" then
+                self:changeToPath(string.format("%s/..", self.path))
+            end
+        else
+            self:goHome()
+        end
+        return true
+    end
     local back_to_exit = G_reader_settings:readSetting("back_to_exit", "prompt")
     local back_in_filemanager = G_reader_settings:readSetting("back_in_filemanager", "default")
     if back_in_filemanager == "default" then
@@ -666,6 +677,15 @@ function FileManager:getPlusDialogButtons()
                     callback = function()
                         UIManager:close(self.plus_dialog)
                         self:onToggleSelectMode()
+                    end,
+                },
+            },
+            {
+                {
+                    text = _("Find calibre on this network"),
+                    callback = function()
+                        UIManager:close(self.plus_dialog)
+                        UIManager:broadcastEvent(Event:new("DiscoverCalibre"))
                     end,
                 },
             },

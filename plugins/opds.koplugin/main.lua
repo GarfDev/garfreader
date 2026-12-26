@@ -71,6 +71,8 @@ end
 function OPDS:onDispatcherRegisterActions()
     Dispatcher:registerAction("opds_show_catalog",
         {category="none", event="ShowOPDSCatalog", title=_("OPDS Catalog"), filemanager=true,})
+    Dispatcher:registerAction("opds_discover_calibre",
+        {category="none", event="DiscoverCalibre", title=_("Find calibre on this network"), filemanager=true,})
     Dispatcher:registerAction("opds_sync_all_catalogs",
         {category="none", event="SyncAllOPDSCatalogs", arg=false, title=_("Sync all OPDS catalogs"), filemanager=true,})
     Dispatcher:registerAction("opds_force_sync_all_catalogs",
@@ -83,6 +85,18 @@ function OPDS:addToMainMenu(menu_items)
             text = _("OPDS catalog"),
             callback = function()
                 self:onShowOPDSCatalog()
+            end,
+        }
+        menu_items.calibre_lan = {
+            icon = "wifi",
+            text = _("Calibre LAN"),
+            sorting_hint = "KOMenu:menu_buttons",
+            remember = false,
+            callback = function()
+                if self.ui and self.ui.menu and self.ui.menu.onCloseFileManagerMenu then
+                    self.ui.menu:onCloseFileManagerMenu()
+                end
+                self:onDiscoverCalibre()
             end,
         }
     end
@@ -126,6 +140,13 @@ end
 function OPDS:onShowOPDSCatalog()
     self:setupOPDSBrowser()
     UIManager:show(self.opds_browser)
+    return true
+end
+
+function OPDS:onDiscoverCalibre()
+    self:setupOPDSBrowser()
+    UIManager:show(self.opds_browser)
+    self.opds_browser:discoverCalibre()
     return true
 end
 
