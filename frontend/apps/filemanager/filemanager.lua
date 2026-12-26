@@ -343,12 +343,29 @@ function FileManager:setupLayout()
         return true
     end
 
+    local use_home_screen = (Device:isAndroidHome() or G_reader_settings:isTrue("android_warm_theme"))
+        and not self.selected_files
+    if use_home_screen then
+        local HomeScreen = require("apps/filemanager/homescreen")
+        self.home_screen = HomeScreen:new{
+            ui = self,
+            root_path = self.root_path,
+        }
+    else
+        self.home_screen = nil
+    end
+
+    local warm = Screen:isColorEnabled() and (Device:isAndroid() or G_reader_settings:isTrue("android_warm_theme"))
+    local bg = warm and Blitbuffer.ColorRGB32(250, 246, 235, 255) or Blitbuffer.COLOR_WHITE
+
+    local active_view = (self.home_screen and not self.showing_folder_browser) and self.home_screen or file_chooser
     local fm_ui = FrameContainer:new{
         padding = 0,
         bordersize = 0,
-        background = Blitbuffer.COLOR_WHITE,
-        file_chooser,
+        background = bg,
+        active_view,
     }
+    self.fm_ui = fm_ui
 
     self[1] = fm_ui
 
@@ -356,6 +373,24 @@ function FileManager:setupLayout()
     self.layout = file_chooser.layout
 
     self:registerKeyEvents()
+end
+
+function FileManager:showFolderBrowser()
+    self.showing_folder_browser = true
+    if self.fm_ui and self.file_chooser then
+        self.fm_ui[1] = self.file_chooser
+        self.file_chooser:refreshPath()
+        UIManager:setDirty(self, "ui")
+    end
+end
+
+function FileManager:showHomeScreen()
+    self.showing_folder_browser = false
+    if self.fm_ui and self.home_screen then
+        self.home_screen:refresh()
+        self.fm_ui[1] = self.home_screen
+        UIManager:setDirty(self, "ui")
+    end
 end
 
 function FileManager:registerKeyEvents()
@@ -438,6 +473,10 @@ function FileManager:init()
     end
     self.postInitCallback = nil
 
+    if self.home_screen then
+        self.home_screen:refresh()
+    end
+
     if FileManager.instance == nil then
         logger.dbg("Spinning up new FileManager instance", tostring(self))
     else
@@ -448,7 +487,11 @@ function FileManager:init()
 end
 
 function FileChooser:onBack()
-    if Device:isAndroidHome() then
+    if Device:isAndroidHome() or G_reader_settings:isTrue("android_warm_theme") then
+        if FileManager.instance and FileManager.instance.home_screen and FileManager.instance.showing_folder_browser then
+            FileManager.instance:showHomeScreen()
+            return true
+        end
         local back_in_filemanager = G_reader_settings:readSetting("back_in_filemanager", "default")
         if back_in_filemanager == "parent_folder" then
             if self.path ~= "/" then
@@ -876,6 +919,9 @@ end
 
 function FileManager:onRefresh()
     self.file_chooser:refreshPath()
+    if self.home_screen then
+        self.home_screen:refresh()
+    end
     return true
 end
 
@@ -884,8 +930,15 @@ FileManager.onBookMetadataChanged = FileManager.onRefresh
 
 function FileManager:onHome()
     UIManager:setSuspendRepaints(false)
+    if self.home_screen and self.showing_folder_browser then
+        self:showHomeScreen()
+        return true
+    end
     if not self.file_chooser:goHome() then
         self:setHome()
+    end
+    if self.home_screen then
+        self.home_screen:refresh()
     end
     return true
 end
