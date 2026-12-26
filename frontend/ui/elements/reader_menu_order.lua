@@ -8,6 +8,7 @@ local order = {
         "tools",
         "search",
         "filemanager",
+        "ink_knight",
         "main",
     },
     navi = {
@@ -222,6 +223,7 @@ local order = {
         "fulltext_search_settings",
     },
     filemanager = {},
+    ink_knight = {},
     main = {
         "history",
         "open_previous_document",

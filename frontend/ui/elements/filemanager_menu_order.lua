@@ -7,6 +7,8 @@ local order = {
         "tools",
         "search",
         "reader",
+        "calibre_lan",
+        "ink_knight",
         "plus_menu",
         "main",
     },
@@ -171,6 +173,8 @@ local order = {
         "wikipedia_settings",
     },
     reader = {},
+    calibre_lan = {},
+    ink_knight = {},
     main = {
         "history",
         "open_last_document",

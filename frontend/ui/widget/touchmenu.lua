@@ -145,10 +145,15 @@ function TouchMenuItem:init()
         },
     }
 
+    local warm = (Device:isAndroid() or G_reader_settings:isTrue("android_warm_theme")) and Screen:isColorEnabled()
+    local item_bg = warm and Blitbuffer.ColorRGB32(250, 246, 235, 255) or Blitbuffer.COLOR_WHITE
+    self._warm_bg = item_bg
+    self._warm_focus = warm and Blitbuffer.ColorRGB32(91, 103, 57, 255) or Blitbuffer.COLOR_BLACK
+
     self._underline_container = UnderlineContainer:new{
         vertical_align = "center",
         focus_linesize = Size.line.focus_row,
-        background = Blitbuffer.COLOR_WHITE,
+        background = item_bg,
         dimen = self.dimen:copy(),
         line_width = self.item_frame:getSize().w, -- we'll draw a shorter line
         self.item_frame,
@@ -169,13 +174,13 @@ function TouchMenuItem:repaintFocusIndicator(bb)
 end
 
 function TouchMenuItem:onFocus()
-    self._underline_container.color = Blitbuffer.COLOR_BLACK
+    self._underline_container.color = self._warm_focus or Blitbuffer.COLOR_BLACK
     self._underline_container.focused = true
     return true
 end
 
 function TouchMenuItem:onUnfocus()
-    self._underline_container.color = Blitbuffer.COLOR_WHITE
+    self._underline_container.color = self._warm_bg or Blitbuffer.COLOR_WHITE
     self._underline_container.focused = false
     return true
 end
@@ -633,11 +638,19 @@ function TouchMenu:init()
         }
     }
 
+    local menu_bg = Blitbuffer.COLOR_WHITE
+    local split_bg = self.split_color
+    if Device:isAndroid() and Screen:isColorEnabled()
+        or Screen:isColorEnabled() and G_reader_settings:isTrue("android_warm_theme") then
+        menu_bg = Blitbuffer.ColorRGB32(250, 246, 235, 255)
+        split_bg = Blitbuffer.ColorRGB32(178, 171, 155, 255)
+    end
+    self.split_color = split_bg
     self.menu_frame = FrameContainer:new{
         padding = self.padding,
         padding_top = 0, -- ensured by TouchMenuBar
         bordersize = self.bordersize,
-        background = Blitbuffer.COLOR_WHITE,
+        background = menu_bg,
         -- menubar and footer will be inserted in
         -- item_group in updateItems
         self.item_group,

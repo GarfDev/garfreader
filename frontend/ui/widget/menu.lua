@@ -440,14 +440,17 @@ function MenuItem:init()
         mandatory_widget,
     }
 
+    local warm = Screen:isColorEnabled() and (require("device"):isAndroid() or G_reader_settings:isTrue("android_warm_theme"))
+    local item_bg = warm and Blitbuffer.ColorRGB32(250, 246, 235, 255) or Blitbuffer.COLOR_WHITE
+
     self._underline_container = UnderlineContainer:new{
-        color = self.line_color,
+        color = warm and Blitbuffer.ColorRGB32(178, 171, 155, 255) or self.line_color,
         linesize = self.linesize,
         focus_linesize = Size.line.focus_row,
         -- With text_bgcolor the row has a coloured frame behind its text only, so no
         -- single colour erases the focus bar over the whole width; without background
         -- set, such a row falls back to the stock full repaint.
-        background = not self.text_bgcolor and Blitbuffer.COLOR_WHITE or nil,
+        background = not self.text_bgcolor and item_bg or nil,
         vertical_align = "center",
         padding = 0,
         dimen = Geom:new{
@@ -937,8 +940,13 @@ function Menu:init()
         footer,
     }
 
+    local menu_bg = Blitbuffer.COLOR_WHITE
+    if require("device"):isAndroid() and Screen:isColorEnabled()
+        or Screen:isColorEnabled() and G_reader_settings:isTrue("android_warm_theme") then
+        menu_bg = Blitbuffer.ColorRGB32(250, 246, 235, 255)
+    end
     self[1] = FrameContainer:new{
-        background = Blitbuffer.COLOR_WHITE,
+        background = menu_bg,
         bordersize = self.border_size,
         padding = 0,
         margin = 0,

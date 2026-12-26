@@ -97,6 +97,11 @@ update-apk: all
 	# Binaries are stored as shared libraries to prevent W^X exception on Android 10+
 	# https://developer.android.com/about/versions/10/behavior-changes-10#execute-permission
 	cp -v $(INSTALL_DIR)/koreader/sdcv $(ANDROID_LIBS)/libsdcv$(LIB_EXT)
+ifeq ($(ANDROID_ARCH), arm)
+	@if [ -f plugins/ink_knight.koplugin/bin/stockfish-armhf ]; then \
+		cp -v plugins/ink_knight.koplugin/bin/stockfish-armhf $(ANDROID_LIBS)/libstockfish$(LIB_EXT); \
+	fi
+endif
 	# Assets are compressed manually and stored inside the APK.
 	cd $(INSTALL_DIR)/koreader && \
 	  ./tools/mkrelease.sh \
@@ -104,7 +109,7 @@ update-apk: all
 	  --epoch="$$(git show -s --format='%ci')" \
 	  --options='$(ANDROID_ASSETS_COMPRESSION)' \
 	  $(abspath $(ANDROID_ASSETS)/module/koreader.7z) \
-	  . '-x!libs' '-x!sdcv' $(release_excludes)
+	  . '-x!libs' '-x!sdcv' '-x!plugins/ink_knight.koplugin/bin' $(release_excludes)
 	$(ANDROID_LAUNCHER_DIR)/gradlew \
 		--project-dir='$(abspath $(ANDROID_LAUNCHER_DIR))' \
 		$(if $(filter 1,$(GARFREADER_HOME)),--init-script='$(abspath $(ANDROID_DIR)/garfreader-home.gradle)') \

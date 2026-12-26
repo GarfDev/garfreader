@@ -155,6 +155,7 @@ local Device = {
     -- device/<devicetype>/device.lua file
     -- (these are functions!)
     isAndroid = no,
+    isAndroidHome = no,
     isCervantes = no,
     isKindle = no,
     isKobo = no,

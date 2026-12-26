@@ -227,7 +227,12 @@ function Button:init()
         border_color = background_color -- without black border
         radius = self.radius or Size.radius.button -- with rounded corners
     else
-        background_color = self.default_background
+        if self.default_background == Blitbuffer.COLOR_WHITE and Screen:isColorEnabled()
+            and (require("device"):isAndroid() or G_reader_settings:isTrue("android_warm_theme")) then
+            background_color = Blitbuffer.ColorRGB32(250, 246, 235, 255)
+        else
+            background_color = self.default_background
+        end
         radius = self.radius
     end
     self.frame = FrameContainer:new{
